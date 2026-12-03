@@ -316,6 +316,27 @@
 \end{frame}
 
 
+% %% PR 14: aircraft beliefs in the shared robot world
+\begin{frame}{Beliefs into the shared robot world\prbadge{14}}
+  \centering
+  \begin{tikzpicture}[node distance=0.25cm]
+    \node[pipeline step] (server) {World server serves the robot world\\
+      {\scriptsize Giskard, or \texttt{stand\_in\_world\_server.py} until Giskard does; root frame \texttt{map}}};
+    \node[pipeline step, below=of server] (fetch) {RoboKudo aircraft engine fetches the robot world\\
+      {\scriptsize\texttt{WorldServerSource} (default) or \texttt{ProvidedWorldSource}}};
+    \node[pipeline step, below=of fetch] (accept) {Beliefs are accepted into the fetched world\\
+      {\scriptsize\texttt{SemanticDigitalTwinConnector}}};
+    \node[pipeline step, below=of accept] (sync) {New parts, poses and accepted captures are published\\
+      {\scriptsize\texttt{WorldSynchronizer} and \texttt{/robokudo\_acrambly/accepted\_captures}}};
+    \node[pipeline step, below=of sync] (coraplex) {Coraplex world applies the updates between plans\\
+      {\scriptsize\texttt{apply\_missed\_messages()}}};
+    \draw[pipeline arrow] (server) -- (fetch);
+    \draw[pipeline arrow] (fetch) -- (accept);
+    \draw[pipeline arrow] (accept) -- (sync);
+    \draw[pipeline arrow] (sync) -- (coraplex);
+  \end{tikzpicture}
+\end{frame}
+
 % %% PR 17: synthetic object hypotheses in the shared world
 \begin{frame}{Hypotheses in the shared world\prbadge{17}}
   \centering
@@ -336,9 +357,13 @@
 \begin{frame}{\strut}
   \centering
   \vfill
+  \includegraphics[width=6cm]{acrambly-logo.png}\par
+  \vspace{0.4cm}
   {\Huge\color{uniblue}\textbf{Thank You}\par}
-  \vspace{0.7cm}
+  \vspace{0.35cm}
   {\Large\color{uniblue}Questions?\par}
+  \vspace{0.45cm}
+  \includegraphics[width=1.3cm]{acrambly-avatar-512.png}\par
   \vfill
 \end{frame}
 
