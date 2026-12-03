@@ -42,10 +42,16 @@
 
 % %% Presentation title
 \title{Acrambly: Perception}
-\subtitle{Mid-term Presentation}
+\subtitle{Midterm Evaluation Presentation}
 \author{M. Nasim Palakka Valappil}
-\date{Oct 2 2026}
+\date{Dec 4 2026}
 \setbeamercolor{title}{bg=uniblue,fg=white}
+
+% %% Pull-request badge on the right of the frame title
+\newcommand{\prbadge}[1]{%
+  \tikz[remember picture,overlay,baseline=0pt]\node[anchor=base east,xshift=-0.4cm,
+    rounded corners=2pt,fill=white,text=uniblue,font=\scriptsize\bfseries,inner sep=2.5pt]
+    at (current page.east |- 0,0) {PR \##1};}
 
 \begin{document}
 
@@ -75,7 +81,8 @@
       \item \textcolor{uniblue}{Perception pipeline 1: White}\vspace{0.42cm}
       \item \textcolor{uniblue}{Perception pipeline 2: Blue}\vspace{0.42cm}
       \item \textcolor{uniblue}{Storage Red}\vspace{0.42cm}
-      \item \textcolor{uniblue}{CRAM and RoboKudo integration}
+      \item \textcolor{uniblue}{CRAM and RoboKudo integration}\vspace{0.42cm}
+      \item \textcolor{uniblue}{SemDT Sync \& Multiverse of Madness}
     \end{enumerate}
   }
 \end{frame}
@@ -83,7 +90,7 @@
 \section{White}
 
 % %% White pipeline flowchart
-\begin{frame}{Perception Pipline 1: White (1/2)}
+\begin{frame}{Perception Pipeline 1: White (1/2)}
   \centering
   \begin{tikzpicture}[node distance=0.23cm]
     \node[pipeline step] (initiation) {Pipeline initiation\\
@@ -105,7 +112,7 @@
   {\scriptsize\color{uniblue}Continues with above-plane cluster extraction.}
 \end{frame}
 
-\begin{frame}{Perception Pipline 1: White (2/2)}
+\begin{frame}{Perception Pipeline 1: White (2/2)}
   \centering
   {\scriptsize\color{uniblue}From supporting-plane detection.}
   \par\smallskip
@@ -129,14 +136,14 @@
   hypotheses with pose and color information.
 
   \medskip
-  The pipline was falsly ditecting large box of grey and white(for reflective areas) of the table.
-  While missing requested colored cubes.
+  The pipeline was falsely detecting large grey and white boxes (reflective areas) on the table,
+  while missing the requested colored cubes.
 \end{frame}
 
 \section{Blue}
 
 % %% Blue pipeline flowchart
-\begin{frame}{Preception Pipline 2: Blue(1/2)}
+\begin{frame}{Perception Pipeline 2: Blue (1/2)}
   \centering
   \begin{tikzpicture}[node distance=0.45cm]
     \node[pipeline step] (initiation) {Pipeline initiation\\
@@ -152,7 +159,7 @@
   {\scriptsize\color{uniblue}Continues with query-selected HSV segmentation.}
 \end{frame}
 
-\begin{frame}{Preception Pipline 2: Blue(2/2)}
+\begin{frame}{Perception Pipeline 2: Blue (2/2)}
   \centering
   {\scriptsize\color{uniblue}From image and point-cloud preprocessing.}
   \par\smallskip
@@ -173,10 +180,10 @@
   colored cube and returned its bounding-box pose.
 
   \medskip
-  It precisely detect even the pose of smaller cubes.
+  It precisely detects even the pose of smaller cubes.
 
   \medskip
-  However, it is a coustom solution for the specific task.
+  However, it is a custom solution for the specific task.
 \end{frame}
 
 \section{Storage Red}
@@ -189,7 +196,7 @@
       the original RoboKudo MongoDB recording workflow encountered a
       compatibility problem.
     \item \textbf{Response:} A new \texttt{storage\_red} 
-      analysis engine with a \texttt{McapRecorderAnnotator} coustom annotator for recording sensor data without MongoDB.
+      analysis engine with a \texttt{McapRecorderAnnotator} custom annotator for recording sensor data without MongoDB.
   \end{itemize}
 \end{frame}
 
@@ -229,74 +236,6 @@
 
 
 
-\section{MCAP recorder}
-
-% %% MCAP recorder lifecycle
-\begin{frame}{MCAP recorder: lifecycle (1/2)}
-  \centering
-  \begin{tikzpicture}[node distance=0.4cm]
-    \node[pipeline step] (configuration) {\textbf{Configuration}\\
-      {}};
-    \node[pipeline step, below=of configuration] (setup) {\textbf{1. Setup}\\
-      {}};
-    \node[pipeline step, below=of setup] (backend) {\textbf{2. Create recorder backend}\\
-      {\footnotesize Build rosbag storage and recording options\\Check for an MCAP writer; create the recorder}};
-    \draw[pipeline arrow] (configuration) -- (setup);
-    \draw[pipeline arrow] (setup) -- (backend);
-  \end{tikzpicture}
-  \par\smallskip
-  {\scriptsize\color{uniblue}Continues with continuous recording.}
-\end{frame}
-
-\begin{frame}{MCAP recorder: lifecycle (2/2)}
-  \centering
-  {\scriptsize\color{uniblue}From recorder backend creation.}
-  \par\smallskip
-  \begin{tikzpicture}[node distance=0.4cm]
-    \node[pipeline step] (recording) {\textbf{3. Continuous recording}\\
-      {}};
-    \node[pipeline step, below=of recording] (status) {\textbf{4. Status updates}\\
-      {}};
-    \node[pipeline step, below=of status] (shutdown) {\textbf{5. Shutdown and finalization}\\
-      {}};
-    \draw[pipeline arrow] (recording) -- (status);
-    \draw[pipeline arrow] (status) -- (shutdown);
-  \end{tikzpicture}
-\end{frame}
-
-\begin{frame}{Storage Red: previous and current recording}
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.4}
-  \begin{tabular}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}p{5.5cm}|}
-    \hline
-    \textbf{Aspect} & \textbf{Storage analysis engine} & \textbf{Storage red analysis engine} \\
-    \hline
-    Recording behavior & Writes the current CAS when the pipeline ticks & Records subscribed ROS topics continuously while the pipeline runs \\
-    \hline
-    Storage backend & MongoDB through \texttt{StorageWriter} & ROS 2 rosbag2 with MCAP through \texttt{McapRecorderAnnotator} \\
-    \hline
-    Data saved & Processed CAS data, views, and world model state & Original RGB-D, camera-info, and transform ROS messages \\
-    \hline
-    Replay input & MongoDB records read back into a CAS & MCAP bag replayed as sensor topics \\
-    \hline
-  \end{tabular}
-\end{frame}
-
-\begin{frame}{MCAP recorder: observed behavior}
-  \begin{itemize}
-    \setlength{\itemsep}{0.55cm}
-    \item The analysis engine recorded the configured sensor stream to an MCAP bag.
-    \item The data was replayed successfully.
-    \item Many later experimantations was done using the data stored in next cloud with storage red.
-  \end{itemize}
-
-  \bigskip
-  \centering
-  \textcolor{uniblue}{\textbf{Laptop demonstration: replay the MCAP bag.}}
-\end{frame}
-
 \section{CRAM and RoboKudo Integration}
 
 % %% CRAM integration query flow
@@ -328,6 +267,69 @@
     \item \textbf{} The query works with a standalone ROS
       node and with a node already managed by an executor.
   \end{itemize}
+\end{frame}
+
+\section{SemDT Sync \& Multiverse of Madness}
+
+% %% Section divider: SemDT Sync & Multiverse of Madness V2
+\begin{frame}[plain]
+  \centering
+  \vfill
+  \begin{beamercolorbox}{title}
+    \parbox[c][1.5cm][c]{\textwidth}{\centering\usebeamerfont{title}SemDT Sync \& Multiverse of Madness V2}
+  \end{beamercolorbox}
+  \vfill
+\end{frame}
+
+% %% PR 15: synthetic object hypotheses
+
+\begin{frame}{Synthetic object hypotheses\prbadge{15}}
+  \begin{itemize}
+    \setlength{\itemsep}{0.45cm}
+    \item \textbf{Motivation:} Develop the perception-to-plan path without running the
+      GPU-intensive NOCTIS and FoundationPose on real sensor data.
+    \item \textbf{Scenarios:} \texttt{synthetic\_tetris} with 2 tetris blocks and
+      \texttt{synthetic\_aircraft} with 12 aircraft parts.
+    \item \textbf{Playback:} 30\,s at 10\,Hz gives 300 passes. Each part sways
+      $\pm$6\,cm and turns at 10\,$^\circ$/s on a grid in front of the camera.
+  \end{itemize}
+\end{frame}
+
+% %% PR 16: semantic annotations
+\begin{frame}{Semantic annotations\prbadge{16}}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm]
+    \node[pipeline step, text width=4cm] (graspable) at (0,0) {\texttt{IsGraspable}};
+    \node[pipeline step, text width=5.6cm] (aircraftpart) at (-3.2,-1.5) {\texttt{AircraftPart} (abstract)};
+    \node[pipeline step, text width=5.6cm] (tetrisblock) at (3.2,-1.5) {\texttt{TetrisBlock} (abstract)};
+    \node[pipeline step, text width=5.6cm, below=of aircraftpart] (parts) {{\scriptsize\texttt{BottomWing}, \texttt{Chassis}, \texttt{FrontWheel},
+      \texttt{MotorGrill}, \texttt{Propeller}, \texttt{LeftRearWheel}, \texttt{RightRearWheel},
+      \texttt{RearWing}, \texttt{TopWing}, \texttt{UnderBody}, \texttt{UpperBody}, \texttt{Window}}};
+    \node[pipeline step, text width=5.6cm, below=of tetrisblock] (blocks) {{\scriptsize\texttt{StraightTetrisBlock}, \texttt{CornerTetrisBlock}}};
+    \draw[pipeline arrow] (graspable) -- (aircraftpart);
+    \draw[pipeline arrow] (graspable) -- (tetrisblock);
+    \draw[pipeline arrow] (aircraftpart) -- (parts);
+    \draw[pipeline arrow] (tetrisblock) -- (blocks);
+  \end{tikzpicture}
+  \par\medskip
+  {\scriptsize\color{uniblue}New distribution \texttt{semantic\_digital\_twin\_acrambly} holds these classes and their meshes.}
+\end{frame}
+
+
+% %% PR 17: synthetic object hypotheses in the shared world
+\begin{frame}{Hypotheses in the shared world\prbadge{17}}
+  \centering
+  \begin{tikzpicture}[node distance=0.2cm]
+    \node[pipeline step] (reader) {Input: 6D pose and class label};
+    \node[pipeline step, below=of reader] (mesh shape) {Class mesh placed at the estimated pose\\
+      {\scriptsize\texttt{MeshShapeAnnotator} (generic RoboKudo step): \texttt{Shape(mesh, origin = pose)}}};
+    \node[pipeline step, below=of mesh shape] (world updating) {Perception belief becomes a body\\
+      {\scriptsize\texttt{WorldUpdatingAnnotator}}};
+    \node[pipeline step, below=of world updating] (shared world) {Shared world};
+    \draw[pipeline arrow] (reader) -- (mesh shape);
+    \draw[pipeline arrow] (mesh shape) -- (world updating);
+    \draw[pipeline arrow] (world updating) -- (shared world);
+  \end{tikzpicture}
 \end{frame}
 
 % %% Closing slide
