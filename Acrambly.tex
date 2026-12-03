@@ -72,25 +72,39 @@
 
 % %% Presentation outline
 \begin{frame}{Outline}
-  \vspace{0.45cm}
-  {\Large\color{uniblue}
+  \vspace{0.5cm}
+  {\large\color{uniblue}
     \setbeamertemplate{enumerate item}{%
       \tikz[baseline=(number.base)]\node[circle,fill=uniblue,text=white,font=\scriptsize,minimum size=0.46cm,inner sep=0pt] (number) {\insertenumlabel};%
     }
-    \begin{enumerate}
-      \item \textcolor{uniblue}{Perception pipeline 1: White}\vspace{0.42cm}
-      \item \textcolor{uniblue}{Perception pipeline 2: Blue}\vspace{0.42cm}
-      \item \textcolor{uniblue}{Storage Red}\vspace{0.42cm}
-      \item \textcolor{uniblue}{CRAM and RoboKudo integration}\vspace{0.42cm}
-      \item \textcolor{uniblue}{SemDT Sync \& Multiverse of Madness}
-    \end{enumerate}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.48\textwidth}
+        \begin{enumerate}
+          \setlength{\itemsep}{0.8cm}
+          \item Perception pipeline 1: Cyan
+          \item Perception pipeline 2: Blue
+          \item Storage Red
+          \item CRAM and RoboKudo integration
+        \end{enumerate}
+      \end{column}
+      \begin{column}{0.48\textwidth}
+        \begin{enumerate}
+          \setcounter{enumi}{4}
+          \setlength{\itemsep}{0.8cm}
+          \item Synthetic object hypotheses
+          \item Semantic annotations
+          \item Synchronizing three worlds
+          \item Hypotheses in the shared world
+        \end{enumerate}
+      \end{column}
+    \end{columns}
   }
 \end{frame}
 
-\section{White}
+\section{Cyan}
 
-% %% White pipeline flowchart
-\begin{frame}{Perception Pipeline 1: White (1/2)}
+% %% Cyan pipeline flowchart
+\begin{frame}{Perception Pipeline 1: Cyan (1/2)}
   \centering
   \begin{tikzpicture}[node distance=0.23cm]
     \node[pipeline step] (initiation) {Pipeline initiation\\
@@ -112,7 +126,7 @@
   {\scriptsize\color{uniblue}Continues with above-plane cluster extraction.}
 \end{frame}
 
-\begin{frame}{Perception Pipeline 1: White (2/2)}
+\begin{frame}{Perception Pipeline 1: Cyan (2/2)}
   \centering
   {\scriptsize\color{uniblue}From supporting-plane detection.}
   \par\smallskip
@@ -259,7 +273,7 @@
 \begin{frame}{CRAM and RoboKudo integration V1}
   \begin{itemize}
     \setlength{\itemsep}{0.5cm}
-    \item \textbf{White pipeline:} Estimates all block poses at the same time in
+    \item \textbf{Cyan pipeline:} Estimates all block poses at the same time in
       one perception pipeline run.
     \item \textbf{Blue pipeline:} Each ROS action goal requests object type
       \texttt{block} and one requested color. Found color blocks are retained; missing
@@ -268,8 +282,6 @@
       node and with a node already managed by an executor.
   \end{itemize}
 \end{frame}
-
-\section{SemDT Sync \& Multiverse of Madness}
 
 % %% Section divider: SemDT Sync & Multiverse of Madness V2
 \begin{frame}[plain]
@@ -280,6 +292,8 @@
   \end{beamercolorbox}
   \vfill
 \end{frame}
+
+\section{Synthetic object hypotheses}
 
 % %% PR 15: synthetic object hypotheses
 
@@ -294,6 +308,8 @@
       $\pm$6\,cm and turns at 10\,$^\circ$/s on a grid in front of the camera.
   \end{itemize}
 \end{frame}
+
+\section{Semantic annotations}
 
 % %% PR 16: semantic annotations
 \begin{frame}{Semantic annotations\prbadge{16}}
@@ -316,26 +332,33 @@
 \end{frame}
 
 
-% %% PR 14: aircraft beliefs in the shared robot world
-\begin{frame}{Beliefs into the shared robot world\prbadge{14}}
+\section{Synchronizing three worlds}
+
+% %% PR 14: three worlds kept in step
+\begin{frame}{Synchronizing three worlds\prbadge{14}}
   \centering
-  \begin{tikzpicture}[node distance=0.25cm]
-    \node[pipeline step] (server) {World server serves the robot world\\
-      {\scriptsize Giskard, or \texttt{stand\_in\_world\_server.py} until Giskard does; root frame \texttt{map}}};
-    \node[pipeline step, below=of server] (fetch) {RoboKudo aircraft engine fetches the robot world\\
-      {\scriptsize\texttt{WorldServerSource} (default) or \texttt{ProvidedWorldSource}}};
-    \node[pipeline step, below=of fetch] (accept) {Beliefs are accepted into the fetched world\\
-      {\scriptsize\texttt{SemanticDigitalTwinConnector}}};
-    \node[pipeline step, below=of accept] (sync) {New parts, poses and accepted captures are published\\
-      {\scriptsize\texttt{WorldSynchronizer} and \texttt{/robokudo\_acrambly/accepted\_captures}}};
-    \node[pipeline step, below=of sync] (coraplex) {Coraplex world applies the updates between plans\\
-      {\scriptsize\texttt{apply\_missed\_messages()}}};
-    \draw[pipeline arrow] (server) -- (fetch);
-    \draw[pipeline arrow] (fetch) -- (accept);
-    \draw[pipeline arrow] (accept) -- (sync);
-    \draw[pipeline arrow] (sync) -- (coraplex);
+  \begin{tikzpicture}[
+      world/.style={pipeline step, text width=4.6cm, minimum height=1.3cm},
+      flow label/.style={font=\scriptsize, text=uniblue, align=center}
+    ]
+    \node[world] (server) at (0,0) {World server\\
+      {\scriptsize Giskard / stand-in, root \texttt{map}}};
+    \node[world] (robokudo) at (-4.3,-3.6) {RoboKudo world\\
+      {\scriptsize aircraft engine accepts beliefs}};
+    \node[world] (coraplex) at (4.3,-3.6) {Coraplex world\\
+      {\scriptsize applies updates between plans}};
+    \draw[pipeline arrow] ([xshift=-1.9cm]server.south) --
+      node[flow label, left=0.15cm] {fetch robot world} ([xshift=-0.5cm]robokudo.north);
+    \draw[pipeline arrow] ([xshift=0.5cm]robokudo.north) --
+      node[flow label, right=0.35cm, pos=0.45] {new parts\\and poses} ([xshift=-0.9cm]server.south);
+    \draw[pipeline arrow] (robokudo.east) --
+      node[flow label, above=0.08cm] {new parts, poses,\\accepted captures} (coraplex.west);
   \end{tikzpicture}
+  \par\medskip
+  {\scriptsize\color{uniblue}Each process holds its own copy of the robot world; \texttt{WorldSynchronizer} keeps the three in step.}
 \end{frame}
+
+\section{Hypotheses in the shared world}
 
 % %% PR 17: synthetic object hypotheses in the shared world
 \begin{frame}{Hypotheses in the shared world\prbadge{17}}
