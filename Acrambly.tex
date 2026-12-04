@@ -7,6 +7,7 @@
 
 \usetheme{Madrid}
 \definecolor{uniblue}{RGB}{0,51,102}
+\definecolor{syncorange}{RGB}{204,85,0}
 \tikzset{
   pipeline step/.style={
     rectangle, rounded corners=3pt, draw=uniblue, thick,
@@ -338,24 +339,37 @@
 \begin{frame}{Synchronizing three worlds\prbadge{14}}
   \centering
   \begin{tikzpicture}[
-      world/.style={pipeline step, text width=4.6cm, minimum height=1.3cm},
-      flow label/.style={font=\scriptsize, text=uniblue, align=center}
+      world/.style={pipeline step, text width=4.0cm, minimum height=1.3cm},
+      flow label/.style={font=\scriptsize, text=uniblue, align=center},
+      sync/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, very thick,
+        dashed, syncorange},
+      sync label/.style={font=\scriptsize\bfseries, text=syncorange, align=center}
     ]
     \node[world] (server) at (0,0) {World server\\
       {\scriptsize Giskard / stand-in, root \texttt{map}}};
-    \node[world] (robokudo) at (-4.3,-3.6) {RoboKudo world\\
+    \node[world] (robokudo) at (-4.8,-4.0) {RoboKudo world\\
       {\scriptsize aircraft engine accepts beliefs}};
-    \node[world] (coraplex) at (4.3,-3.6) {Coraplex world\\
-      {\scriptsize applies updates between plans}};
-    \draw[pipeline arrow] ([xshift=-1.9cm]server.south) --
-      node[flow label, left=0.15cm] {fetch robot world} ([xshift=-0.5cm]robokudo.north);
-    \draw[pipeline arrow] ([xshift=0.5cm]robokudo.north) --
-      node[flow label, right=0.35cm, pos=0.45] {new parts\\and poses} ([xshift=-0.9cm]server.south);
-    \draw[pipeline arrow] (robokudo.east) --
-      node[flow label, above=0.08cm] {new parts, poses,\\accepted captures} (coraplex.west);
+    \node[world] (coraplex) at (4.8,-4.0) {Coraplex world\\
+      {\scriptsize holds updates back,\\applies them between plans}};
+    % fetch_world service, once at start
+    \draw[pipeline arrow] ([xshift=-1.8cm]server.south) --
+      node[flow label, above left=0.05cm] {fetch world\\at start} ([xshift=-0.9cm]robokudo.north);
+    \draw[pipeline arrow] ([xshift=1.8cm]server.south) --
+      node[flow label, above right=0.05cm] {fetch world\\at start} ([xshift=0.9cm]coraplex.north);
+    % WorldSynchronizer between every pair of worlds
+    \draw[sync] ([xshift=-0.8cm]server.south) --
+      node[sync label, sloped, below] {WorldSynchronizer} ([xshift=0.9cm]robokudo.north);
+    \draw[sync] ([xshift=0.8cm]server.south) --
+      node[sync label, sloped, below] {WorldSynchronizer} ([xshift=-0.9cm]coraplex.north);
+    \draw[sync] ([yshift=0.3cm]robokudo.east) --
+      node[sync label, above] {WorldSynchronizer} ([yshift=0.3cm]coraplex.west);
+    % accepted captures on their own topic
+    \draw[pipeline arrow] ([yshift=-0.3cm]robokudo.east) --
+      node[flow label, below] {accepted captures\\(own topic)} ([yshift=-0.3cm]coraplex.west);
   \end{tikzpicture}
   \par\medskip
-  {\scriptsize\color{uniblue}Each process holds its own copy of the robot world; \texttt{WorldSynchronizer} keeps the three in step.}
+  {\scriptsize\color{uniblue}All three synchronizers share one topic, so every pair of worlds is linked.\\
+    RoboKudo's new parts and poses reach the server and Coraplex directly.\par}
 \end{frame}
 
 \section{Hypotheses in the shared world}
